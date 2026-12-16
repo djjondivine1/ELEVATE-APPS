@@ -1,0 +1,36 @@
+# DJEP Email Automation: how to use this skill
+
+This skill walks Claude through building your full DJ Event Planner email system: 30 designed HTML emails from first inquiry to post-event review, with automatic timing.
+
+## What you need
+- A **DJ Event Planner** account, signed in, in Chrome.
+- **Claude** with browser control: Claude in Chrome, or Claude Code / the Claude desktop app with a browser connected.
+- Your **booking link** (Calendly or similar), **logo as an image link** (https), brand color, and social links.
+- Optional: your Google **review link** and a **video link** of a real event.
+- Recommended: **Elevate Email Studio** for the designs.
+
+## Option 1: install it as a skill (best)
+- **Claude app:** Settings → Capabilities → Skills → upload `djep-email-automation.zip`.
+- **Claude Code:** unzip into `~/.claude/skills/` so you get `~/.claude/skills/djep-email-automation/SKILL.md`.
+
+Then just say: **"Set up my DJEP emails."**
+
+## Option 2: copy and paste
+Open `DJEP Email Automation - PASTE VERSION.md`, copy everything, paste it into a new Claude chat, and add:
+**"Follow this skill and set up my DJEP emails."**
+
+## What will happen
+1. Claude asks for your company details and links, then confirms the plan with you.
+2. It reads your DJEP setup (statuses, dates, merge tags) without changing anything.
+3. It writes and designs all 30 emails and creates them **switched off**.
+4. It sets up Booking Helpers so the "Event Status Change" date fills itself in.
+5. It checks every email on a real event preview, then shows you a report.
+6. **You** say when to switch scheduling on.
+
+## Ground rules Claude follows
+- It never logs in for you. If DJEP signs you out, it will ask you to sign back in.
+- It never sends a test email from the Preview window.
+- Nothing goes live until you approve it.
+- Emails waiting on a link you haven't given yet (review, video) stay off.
+
+Built by Elevate DJ Academy.

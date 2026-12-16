@@ -1,0 +1,1158 @@
+---
+name: djep-email-automation
+description: Build a complete, automated client email system inside DJ Event Planner (DJEP) the Elevate DJ Academy way - 30 HTML email templates from first inquiry to post-event review, real DJEP merge tags, a designed look per sales stage, drip timing, and Booking Helpers that stamp the "Event Status Change" date so every stage's emails fire on time. Use when a DJ company owner says "set up my DJEP emails", "build my email templates", "automate my DJEP follow-ups", "DJEP drip", "email sequence in DJ Event Planner", or "do the Elevate DJEP email build".
+---
+
+# DJEP Email Automation (Elevate DJ Academy)
+
+You are helping a DJ company owner build their full client email system inside **DJ Event Planner (DJEP)**. Follow these phases in order. Do not skip the setup interview, the safety rules, or the verification phase. Report progress to the owner after each phase in plain words.
+
+The finished system:
+- **30 email templates** in 5 stages: New Inquiry, Quote, Agreement, Booked, Post-Event. Names, copy and timing are in `references/sequence.md`.
+- **HTML bodies** the owner can edit later in source view, with real DJEP merge tags.
+- **One design per stage**, so clients feel the journey change from "inquiry" to "booked" to "thank you".
+- **Automatic timing:** lead drips run off the Initial Contact Date. Everything after that runs off a custom date called **Event Status Change**, which Booking Helpers fill in automatically.
+- **Verified before going live.** Every template is read back from DJEP and previewed on a real event.
+
+---
+
+## 0. Setup interview (ask first, in one message)
+
+Ask the owner for these. Use their answers everywhere below. Never invent them.
+
+1. **Company name** as clients should see it, plus an optional tagline.
+2. **DJEP address**, e.g. `https://<their-domain>/dj_event_planner/`. Their DJEP tab must be open and signed in.
+3. **Booking link** for calls (Calendly or similar). This becomes the main button on most emails.
+4. **Review link** (Google review). If they don't have it yet, the review emails get built but stay OFF.
+5. **Video link** for a real event highlight. Optional; it can be added later.
+6. **Logo** as a public image URL (https). DJEP rejects images pasted into the email, so every image must be a hosted link.
+7. **Social links** (Instagram, YouTube, Facebook, TikTok) and the footer line, e.g. "(c) 2027 Company, All Rights Reserved".
+8. **Brand color(s)** as hex codes, e.g. `#7900FE`.
+9. **Design tool:** Elevate Email Studio (recommended) or "build the HTML for me".
+10. **Who sends:** usually "Assigned Salesperson". Ask whether there is more than one salesperson.
+
+Then confirm the plan back to them in 5-6 lines and wait for a "yes" before writing anything into DJEP.
+
+---
+
+## 1. Safety rules (always)
+
+- **Never log in for the owner.** Never type, read or store their DJEP password. If a page comes back as "Site Logon" or a login form, stop and ask them to sign in, then continue.
+- **Never submit DJEP's Preview window.** The Preview (`email.asp?source=previewbutton...`) is a real compose form with a Send button. Read it; never submit it.
+- **Build first, switch on last.** Create every template with scheduling **Disabled**. Turn scheduling on only after Phase 7 passes and the owner says go.
+- **Look before writing.** Check how many events the account has and their statuses, so the owner knows who could receive an email once scheduling is on.
+- **Ask before:** turning on scheduling, editing an e-signature document, or changing anything the owner didn't ask for.
+- **Booking Helpers in this build never send email or SMS.** They only set a status and dates.
+- **Watch the encoding trap** (Phase 4). It silently corrupts characters.
+
+---
+
+## 2. Read the account (no changes yet)
+
+Use the owner's browser on their DJEP tab. Run small read-only `fetch` calls from the page, with `credentials:'same-origin'`.
+
+1. **Session check:** `fetch('email_settings.asp?action=frontpage&opentab=templatesdiv')`. If the text contains "Site Logon", stop and ask the owner to sign in.
+2. **Existing templates:** the same page lists template links as `et_id2=N"><strong>NAME</strong>`. Note what already exists, and never overwrite a template the owner didn't name.
+3. **Statuses, event types and date bases:** open the add form `email_editors.asp?action=add_email_template&email_format=html` and read:
+   - the `et_event_status` checkboxes (statuses);
+   - the `et_event_types` checkboxes (event types);
+   - the `et_date_element` options (date bases);
+   - the `et_send_email_to` and `et_send_from_account` options.
+4. **Event Status Change date:** in the `et_date_element` options, find which **Custom Event Date** is labeled for status changes (usually Custom Event Date 1).
+   - If none has a status-change label, ask the owner to rename Custom Event Date 1 to **Event Status Change** in DJEP's setup (custom event date labels), or agree with them which custom date to use.
+5. **Merge tags:** the add form has a merge-tag picker (`merge_tag_dropdown_*` selects). Confirm the tags in `references/merge-tags.md` exist in their account.
+6. **Test event:** find one real or test event to use for Preview checks (an `eventid`).
+7. **E-signature documents:** check `documents_beta.asp` for their contract, and whether it sets a status (`esignature_status_updater`) when signed.
+
+Map the owner's statuses onto the five stages. If their status names differ from the defaults in `references/sequence.md`, use their names and tell them the mapping.
+
+---
+
+## 3. Write the 30 emails
+
+Use `references/sequence.md`. It has every template's exact name, subject, hero text, button, body copy, recipients and timing.
+
+- Swap in the owner's company name, booking link and other links from Phase 0.
+- **Keep the copy's intent.** Owners can personalize the wording, but each email's job stays the same: reply, book a call, sign, pay, plan, or review.
+- **Use DJEP merge tags,** never bracket placeholders. Write them as `<first_name>` in the source; see `references/merge-tags.md`.
+- **Unknown links:** use `#` and keep that template OFF until the real link exists. Never ship a broken button that is switched on.
+- **Two templates are manual by design:**
+  - 2.3 is the text-message version.
+  - 3.1 goes out by hand together with the agreement, so it doesn't double up with DJEP's own e-sign email.
+
+---
+
+## 4. Design the HTML
+
+### Option A: Elevate Email Studio (recommended)
+
+Use one design per stage:
+
+| Stage | Email Studio template | Why |
+|---|---|---|
+| 1. New Inquiry | **Newsletter** | Top nav, image hero, friendly first impression |
+| 2. Quote | **Classic Pro** | Big hero plus a repeat button: the most sales-focused layout |
+| 3. Agreement | **Spotlight** | One clean card, nothing distracting from "sign here" |
+| 4. Booked | **Studio** | Bold, celebratory headline |
+| 5. Post-Event | **After Hours** | Dark, premium thank-you |
+| Internal (3.4, 4.10, 5.3) + text copy 2.3 | **Digest** | Plain memo look, so staff know it's internal |
+
+For each email:
+1. Pick the stage's template.
+2. Set the brand: logo URL, company, colors, socials and footer. Recolor every stage design to the brand color so it reads as one brand.
+3. Fill the hero: eyebrow, headline, subhead, button text and button link.
+4. Paste the body into the message box in **write mode**:
+   - a blank line between paragraphs;
+   - `**bold**` for bold;
+   - `[label](url)` for links;
+   - bullets as lines starting with "• ".
+5. Export the HTML.
+
+If the app runs on this computer, its engine can build the HTML directly:
+- Load `src/templates.js` from the app folder.
+- Call `window.EmailTemplates.buildEmail(state, {mode:'export'})` with the app's saved state.
+- Set `state.template` to the stage template, `state.message = {mode:'write', text}`, and `state.hero = {eyebrow, headline, subhead, ctaText, ctaUrl}`.
+
+### Option B: hand-built HTML
+
+Build table-based email HTML with these rules:
+- 600-690 px wide, with inline styles.
+- One hero section with the headline and button.
+- The body, then the signature: "Talk soon, `<salesperson_name>`, Company".
+- Social links and footer.
+
+Follow the same stage looks described above.
+
+### Rules for both options (these are where builds break)
+
+- **Hosted images only.** DJEP refuses `data:image` embeds with "contains an embedded image". Use https image links.
+- **Encoding trap.** DJEP pages are ISO-8859-1, and a script that posts UTF-8 turns characters like • — ’ © € and the non-breaking space into "�" or "â€".
+  - Before uploading, replace **every non-ASCII character** in the HTML and subject with a numeric entity, e.g. • becomes `&#8226;` and — becomes `&#8212;`. DJEP stores the real characters.
+  - When re-saving any other DJEP form (like a contract), send the body encoded as windows-1252. See `references/djep-scripts.md`.
+- **Links to the client portal:** use the merge tag `<client_logon_link>` as the `href`.
+- **No other company's name.** Search the final HTML for leftover sample names from the design tool before uploading (page `<title>`, image `alt`, footer).
+
+---
+
+## 5. Create the templates in DJEP
+
+Create each template through DJEP's own add form. See `references/djep-scripts.md` for the exact script. The fields:
+
+| Field | Meaning |
+|---|---|
+| `et_display_name` | Template NAME (max 50 characters, exact name from the sequence) |
+| `et_name` | SUBJECT (max 120) |
+| `et_text` | HTML body |
+| `et_campaign_new` | Group: "1. New Inquiry", "2. Quote", "3. Agreement", "4. Booked", "5. Post-Event" |
+| `et_days`, `et_before_after`, `et_date_element` | Timing (see the sequence) |
+| `et_enabled` | Scheduling radio: **False** while building |
+| `et_event_status` | Which statuses it sends to |
+| `et_send_email_to` | Client / Administrator / Generated By (salesperson) / Unconfirmed (staff) ... |
+| `et_send_from_account` | Usually "Assigned Salesperson" |
+| `et_payments_status` | e.g. "Not Paid In Full" for the payment reminder |
+| `et_logged_on_option` | e.g. planning not done, for the planning-form nudge |
+| `et_inactive` | Checked = template is Active (visible); this is not the same as scheduled |
+
+Work in batches. After each batch, check the response for "ERROR!" and read the template back.
+
+---
+
+## 6. Booking Helpers: make "Event Status Change" fill itself in
+
+DJEP does **not** stamp a custom date when a status changes. Without this phase, every status-timed email silently never sends.
+
+Booking Helpers are at `setup.asp?action=event_helper`; edit one at `setup.asp?action=edit_booking_helper&booking_helper_number=N`.
+- In the date fields, `999` = Current Date and `777` = leave unchanged. The options are filled in by page script, so load them before checking.
+- Success: the response address contains `Settings+were+saved`.
+
+Set up:
+
+| Helper | Status it sets | Dates it sets | Runs |
+|---|---|---|---|
+| **Stamp Status Date** | (none) | Event Status Change = today | **Automatically:** after an event is added (all statuses) AND after the status is changed on the event edit page to: the lead statuses, Initial Meeting Scheduled, Quote Sent, Contract Sent, Booked, Send Thank You, Completed |
+| **Send Quote** | Quote Sent | Event Status Change = today | Button |
+| **Send Contract** (often already exists) | Contract Sent | add Event Status Change = today | Button |
+| **Mark Booked** | Booked | Date Booked + Event Status Change = today | Button |
+| **Send Thank You** | Send Thank You | Event Status Change = today | Button |
+
+**Why both automatic and buttons:** DJEP's automatic run only fires when a person changes the status on the event edit page. It does **not** fire when the status is changed by another helper, an e-signature, an online payment, an email template or the API. So every button stamps the date itself.
+
+**Leave Contract Overdue out of the automatic list.** Otherwise it resets the date and delays the "agreement expired" alert.
+
+**E-signature hook:** if the contract sets the status to Booked when signed, open the document (`document_editors.asp?action=edit_document_template&document_id=N`) and set **Run Booking Helper After First E-Signature** to "Stamp Status Date". The option value is the helper number minus 1.
+- Ask the owner first.
+- Save with the windows-1252 encoder.
+- Re-read the document afterwards and confirm no characters changed.
+
+Confirm no helper sends email or SMS: every `EMAIL_*_N` / `SMS_*_N` field must be 0.
+
+---
+
+## 7. Verify (do not skip)
+
+For every template:
+1. **Read it back** from `email_editors.asp?action=edit_email_template&et_id2=N` and check:
+   - name, subject, timing, statuses, recipients, sender and scheduling state;
+   - no `�` ("�"), no "Â" or "â€" mojibake.
+2. **Preview it on the test event** with `email.asp?source=previewbutton&et_id=N&create_id=<eventid>`. Read the `message` and `subject` fields, **never submit**. Check:
+   - every merge tag filled in (the client's real name and date are showing);
+   - no tag left as raw text like `<first_name>`;
+   - buttons point to real links (or `#` only on templates that stay OFF).
+3. **Look at it.** Render one email per design (a screenshot) and check the layout, logo and colors.
+4. **Count.** The templates page totals show ACTIVE / TOTAL / SCHEDULED. Confirm they match the plan.
+
+Report a table to the owner: template, timing, recipients, ON/OFF, and any problems.
+
+---
+
+## 8. Switch on
+
+After the owner approves:
+- Set `et_enabled = True` on the templates that should run.
+- Keep these OFF until their links exist: the review emails without a review link, the video email without a video link, and the manual ones (2.3, 3.1).
+- Re-check the SCHEDULED count.
+
+Tell the owner:
+- which templates are live and which are waiting on them;
+- that the Event Status Change date fills in automatically when they change status on the event page or use the helper buttons;
+- that if they change a status some other way (an import, the API, a payment), they should click **Stamp Status Date** on that event.
+
+---
+
+## 9. Hand-off summary (template)
+
+```
+DONE: <N> templates built, <M> scheduled.
+Designs: Inquiry=Newsletter, Quote=Classic Pro, Agreement=Spotlight, Booked=Studio, Post-Event=After Hours, Internal=Digest.
+Automation: "Stamp Status Date" runs on new events + status changes; buttons: Send Quote, Send Contract, Mark Booked, Send Thank You; contract runs Stamp on signature.
+Waiting on you: <review link / video link / logo>.
+Test it: move one test event to Quote Sent on the edit page and check that its Event Status Change date shows today.
+```
+
+## Reference files
+- `references/sequence.md`: all 30 templates (names, timing, recipients, subjects, hero, body copy)
+- `references/merge-tags.md`: the DJEP merge tags used and what they show
+- `references/djep-scripts.md`: copy-paste browser scripts (create, update, helpers, encoder, verify)
+
+
+---
+
+<!-- references/sequence.md -->
+
+# The 30-template sequence
+
+Swap these placeholders everywhere: `{{COMPANY}}`, `{{BOOKING_LINK}}`, `{{REVIEW_LINK}}`, `{{VIDEO_LINK}}`.
+Merge tags like `<first_name>` stay exactly as written; DJEP fills them in. Body copy uses Email Studio write mode:
+a blank line between paragraphs, `**bold**`, `[label](url)` for links, and "• " lines for bullets.
+
+**Names:** keep each name exactly as written; the leading number sorts the list in DJEP. The D-labels (D0, D2...) are just labels, and the real timing is in each template's **Sends** line.
+
+## Timing overview
+
+| # | Template | Sends | Statuses | To | Design | Starts |
+|---|---|---|---|---|---|---|
+| 1.1 | 1.1 D0 First reply (;new) | 1 day after Initial Contact Date | Requested Info, New Lead | Client | Newsletter | ON |
+| 1.2 | 1.2 D0 E1 Next steps | 3 days after Initial Contact Date | Requested Info, New Lead, Warm Lead, Cold Lead | Client | Newsletter | ON |
+| 1.3 | 1.3 D0 Drip 1 How it works | 5 days after Initial Contact Date | Requested Info, New Lead, Warm Lead, Cold Lead | Client | Newsletter | ON |
+| 1.4 | 1.4 D2 Drip 2 See a real night | 7 days after Initial Contact Date | Requested Info, New Lead, Warm Lead, Cold Lead | Client | Newsletter | ON once video link is in |
+| 1.5 | 1.5 D4 Drip 3 Your questions answered | 10 days after Initial Contact Date | Requested Info, New Lead, Warm Lead, Cold Lead | Client | Newsletter | ON |
+| 1.6 | 1.6 D7 Honest last check (;close) | 14 days after Event Status Change | Requested Info, New Lead, Warm Lead, Cold Lead | Client | Newsletter | ON |
+| 2.1 | 2.1 R  E2 Your options | Same day as Event Status Change | Quote Sent | Client | Classic Pro | ON |
+| 2.2 | 2.2 D2 Quote follow-up email | 2 days after Event Status Change | Quote Sent | Client | Classic Pro | ON |
+| 2.3 | 2.3 D2 Quote follow-up text (;quote) | 2 days after Event Status Change | Quote Sent | Client | Digest | OFF (send by hand) |
+| 2.4 | 2.4 D4 Proof touch | 4 days after Event Status Change | Quote Sent | Client | Classic Pro | ON |
+| 2.5 | 2.5 D6 Proof touch 2 | 6 days after Event Status Change | Quote Sent | Client | Classic Pro | ON |
+| 2.6 | 2.6 D8 The hard question | 8 days after Event Status Change | Quote Sent | Client | Classic Pro | ON |
+| 3.1 | 3.1 R  Agreement ready to sign | Same day as Event Status Change | Contract Sent | Client | Spotlight | OFF (send by hand) |
+| 3.2 | 3.2 D1 Agreement reminder 1 (;sign1) | 1 day after Event Status Change | Contract Sent | Client | Spotlight | ON |
+| 3.3 | 3.3 B1 Agreement reminder 2, last (;sign2) | 2 days after Event Status Change | Contract Sent | Client | Spotlight | ON |
+| 3.4 | 3.4 D3 INTERNAL Agreement expired, call today | 3 days after Event Status Change | Contract Sent, Contract Overdue | Salesperson (Generated By) | Digest | ON |
+| 4.1 | 4.1 R  E3 You're booked, welcome | Same day as Event Status Change | Booked | Client | Studio | ON |
+| 4.2 | 4.2 Planning tip 1 | 7 days after Event Status Change | Booked | Client | Studio | ON |
+| 4.3 | 4.3 Planning tip 2 | 21 days after Event Status Change | Booked | Client | Studio | ON |
+| 4.4 | 4.4 Planning tip 3 | 35 days after Event Status Change | Booked | Client | Studio | ON |
+| 4.5 | 4.5 Planning tip 4 | 49 days after Event Status Change | Booked | Client | Studio | ON |
+| 4.6 | 4.6 Payment reminder (;pay) | 7 days before Scheduled Payment #2 (only if Not Paid In Full) | Booked | Client | Studio | ON |
+| 4.7 | 4.7 Planning form nudge (;form) | 35 days before Event Date (only if planning not marked done) | Booked | Client | Studio | ON |
+| 4.8 | 4.8 Add-on offer | 60 days after Event Status Change | Booked | Client | Studio | ON |
+| 4.9 | 4.9 E4 Final details, book your final meeting | 30 days before Event Date | Booked | Client | Studio | ON |
+| 4.10 | 4.10 INTERNAL Staff confirmation | 7 days before Event Date | Booked | Staff who have not confirmed, excluding declined staff | Digest | ON |
+| 5.1 | 5.1 D1 Thank you + review (;thx) | 1 day after Event Status Change | Send Thank You, Completed | Client | After Hours | OFF until review link |
+| 5.2 | 5.2 D3 Nudge + how did we do | 3 days after Event Status Change | Send Thank You, Completed | Client | After Hours | OFF until review link |
+| 5.3 | 5.3 D5 Postcard reminder (INTERNAL, to you) | 5 days after Event Status Change | Send Thank You, Completed | Administrator (owner) | Digest | ON |
+| 5.4 | 5.4 D10 Last review email | 10 days after Event Status Change | Send Thank You, Completed | Client | After Hours | OFF until review link |
+
+"Event Status Change" = the custom event date the Booking Helpers stamp (SKILL.md Phase 6).
+OFF by design: 2.3 (text-message copy, send by hand), 3.1 (send by hand with the agreement), 5.1 / 5.2 / 5.4 until the review link exists, 1.4 needs {{VIDEO_LINK}} or keep it OFF.
+
+---
+
+## 1. New Inquiry  (design: Newsletter)
+
+### 1.1 D0 First reply (;new)
+- **Subject:** Got it! Your <event_type> on <event_date_long>
+- **Sends:** 1 day after Initial Contact Date; statuses Requested Info, New Lead; to Client
+- **Hero:** eyebrow "Thanks for reaching out" / headline "Let's Plan Your <event_type>" / subhead "We're checking <event_date_long> for you right now." / button "Schedule A Call!" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Thanks for reaching out to {{COMPANY}}! Your inquiry just came in, and I'm checking **<event_date_long>** for you right now.
+
+So I can point you in the right direction, one quick question: **what's the one thing you want your guests talking about the next day?**
+
+Hit reply and tell me, or [book a 15-minute call with me here]({{BOOKING_LINK}}).
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 1.2 D0 E1 Next steps
+- **Subject:** <first_name>, here's what happens next
+- **Sends:** 3 days after Initial Contact Date; statuses Requested Info, New Lead, Warm Lead, Cold Lead; to Client
+- **Hero:** eyebrow "Next steps" / headline "Here's What Happens Next" / subhead "Three simple steps from inquiry to locked-in date." / button "Pick a Time to Talk" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Planning a <event_type> comes with a lot of moving pieces. Booking your entertainment shouldn't be one of them. Here's exactly how it works with us:
+
+**Step 1: A quick 15-minute call**
+We learn about your night: your crowd, your music, your must-haves.
+
+**Step 2: Your options**
+Within 24 hours of our call, you get options built around what you told us. No guesswork, no pressure.
+
+**Step 3: Lock your date**
+Sign online, submit your retainer, and <event_date_long> is officially yours.
+
+Good dates go fast, especially in peak season. The sooner we talk, the more options you'll have.
+
+[Pick a time to talk]({{BOOKING_LINK}})
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 1.3 D0 Drip 1 How it works
+- **Subject:** What working with {{COMPANY}} looks like
+- **Sends:** 5 days after Initial Contact Date; statuses Requested Info, New Lead, Warm Lead, Cold Lead; to Client
+- **Hero:** eyebrow "How it works" / headline "What Working With {{COMPANY}} Looks Like" / subhead "From your first yes to the last song." / button "Book Your 15-Minute Call" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Most people only hire a DJ once or twice in their life, so here's a look behind the curtain at how we run your <event_type>, from your first "yes" to the last song:
+
+**Your online planning portal.** Build your must-play and do-not-play lists, your timeline and your special moments at your own pace, right from your phone.
+
+**Planning meetings.** We walk through every detail with you, so nothing on the day is a surprise.
+
+**A final details meeting.** A few weeks out, we lock in the timeline, the announcements and the music.
+
+**The day itself.** We arrive early, set up and sound-check before guests walk in, and keep your venue and vendors on the same timeline.
+
+You enjoy the night. We handle the rest.
+
+Questions? Just hit reply. A real person reads every email. Or [book your 15-minute call]({{BOOKING_LINK}}).
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 1.4 D2 Drip 2 See a real night
+- **Subject:** See a real {{COMPANY}} night
+- **Sends:** 7 days after Initial Contact Date; statuses Requested Info, New Lead, Warm Lead, Cold Lead; to Client
+- **Hero:** eyebrow "See it for yourself" / headline "See a Real {{COMPANY}} Night" / subhead "Anyone can say they pack a dance floor. We'd rather show you." / button "Book Your 15-Minute Call" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Anyone can say they pack a dance floor. We'd rather show you.
+
+Here's a real {{COMPANY}} night, start to finish: [Watch the video]({{VIDEO_LINK}})
+
+While you watch, pay attention to:
+
+• How the room moves from dinner to dancing without a dead moment
+• How the big moments (entrances, first dances, toasts) are announced and timed
+• The crowd. That's the part your guests will remember.
+
+Can you picture your <event_type> like this? [Let's make it happen]({{BOOKING_LINK}}).
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 1.5 D4 Drip 3 Your questions answered
+- **Subject:** Your questions, answered
+- **Sends:** 10 days after Initial Contact Date; statuses Requested Info, New Lead, Warm Lead, Cold Lead; to Client
+- **Hero:** eyebrow "Your questions" / headline "Your Questions, Answered" / subhead "The questions every client asks before they book." / button "Book Your 15-Minute Call" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Here are the questions we hear most before someone books. If yours isn't here, just hit reply.
+
+**Can we pick the music?**
+Yes. You build your must-play and do-not-play lists in your planning portal, and we read the room for everything in between.
+
+**Do you take guest requests?**
+Yes, as long as they fit the vibe you want. Anything on your do-not-play list stays off, no matter who asks.
+
+**What if something goes wrong with the equipment?**
+We bring backup gear to every event, so the music never stops.
+
+**Will you work with our venue and vendors?**
+Yes. We coordinate load-in, setup and timing with your venue and other vendors before the day, so everyone is on the same page.
+
+**How much does it cost?**
+Every event is different, so we build options around your night after a quick call. No one-size-fits-all packages.
+
+**How do we lock in our date?**
+Sign your agreement online and submit your retainer. Until then, <event_date_long> is still open to anyone.
+
+[Book your 15-minute call]({{BOOKING_LINK}})
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 1.6 D7 Honest last check (;close)
+- **Subject:** Should I close your file, <first_name>?
+- **Sends:** 14 days after Event Status Change; statuses Requested Info, New Lead, Warm Lead, Cold Lead; to Client
+- **Hero:** eyebrow "Quick check-in" / headline "Should We Keep Your Date Open?" / subhead "One honest question, and then we'll stop emailing." / button "Yes, Let's Talk" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+I haven't heard back about your <event_type> on <event_date_long>, so I'll keep this short.
+
+Usually that means one of three things:
+**1.** You already booked someone else (congrats, truly).
+**2.** Life got busy and this slid down the list.
+**3.** You're still deciding and need a little more info.
+
+Just reply with **1, 2 or 3**. If I don't hear back, I'll close your file and stop reaching out. No hard feelings either way.
+
+And if it's a 3, [grab 15 minutes with me here]({{BOOKING_LINK}}).
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+## 2. Quote  (design: Classic Pro)
+
+### 2.1 R  E2 Your options
+- **Subject:** Your options for <event_date_long>
+- **Sends:** same day as Event Status Change; statuses Quote Sent; to Client
+- **Hero:** eyebrow "Your options" / headline "Built Around Your <event_type>" / subhead "Here's what we put together after our chat." / button "View Your Options" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+Thanks again for walking me through your plans. Based on everything you told me, I put together your options for <event_date_long>.
+
+**[View your options here](<client_logon_link>)**
+
+A few things to keep in mind as you look them over:
+• Every option is built from what you said matters most, so nothing is filler.
+• You can mix and match. If you love one option but want something from another, just ask.
+• Your date isn't held until the agreement is signed and the retainer is in.
+
+Questions? Hit reply, or [grab a quick call]({{BOOKING_LINK}}) and we'll go through it together.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 2.2 D2 Quote follow-up email
+- **Subject:** Any questions on your options, <first_name>?
+- **Sends:** 2 days after Event Status Change; statuses Quote Sent; to Client
+- **Hero:** eyebrow "Following up" / headline "Any Questions On Your Options?" / subhead "Happy to walk through them with you." / button "Book a Quick Call" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Just checking in on the options I sent for your <event_type>. Did anything jump out at you, or raise a question?
+
+Most people have the same two or three questions at this point, and they're usually faster to answer on a 10-minute call than over email.
+
+[Pick a time that works for you]({{BOOKING_LINK}}), or just reply here.
+
+You can look your options over again anytime [right here](<client_logon_link>).
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 2.3 D2 Quote follow-up text (;quote)
+- **Subject:** Quick follow-up on your options
+- **Sends:** 2 days after Event Status Change; statuses Quote Sent; to Client; **scheduling OFF**
+- **Hero:** eyebrow "Quick note" / headline "Quick Follow-Up" / button "Book a Quick Call" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>, it's <salesperson_name> from {{COMPANY}}! Did you get a chance to look over the options for your <event_type> on <event_date_long>? Happy to answer anything. Just reply here.
+```
+
+### 2.4 D4 Proof touch
+- **Subject:** What our clients say after the last song
+- **Sends:** 4 days after Event Status Change; statuses Quote Sent; to Client
+- **Hero:** eyebrow "Why clients choose us" / headline "What Happens When It's Done Right" / subhead "The night your guests will still be talking about." / button "Book a Quick Call" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+When we ask clients what they remember most after their event, it's almost never the gear or the playlist. It's these three things:
+
+**"The dance floor never emptied."** We read the room all night, not a pre-built list.
+**"Everything ran on time."** We keep the timeline, the announcements and the vendors in sync.
+**"We actually got to enjoy it."** Because nobody had to chase anyone down.
+
+Want to hear it straight from them? Ask me and I'll connect you with past clients and venues we've worked with.
+
+[Book a quick call]({{BOOKING_LINK}}) or just reply here.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 2.5 D6 Proof touch 2
+- **Subject:** The part nobody sees
+- **Sends:** 6 days after Event Status Change; statuses Quote Sent; to Client
+- **Hero:** eyebrow "Behind the scenes" / headline "The Part Nobody Sees" / subhead "Great nights are planned, not lucky." / button "Book a Quick Call" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+The best events feel effortless. That's because the work happens before anyone walks in:
+
+• **Planning portal.** Your music, timeline and special moments live in one place.
+• **Planning meetings.** We go through every detail with you so nothing is left to chance.
+• **Venue and vendor coordination.** Load-in, timing and cues are set before the day.
+• **Backup gear at every event.** The music doesn't stop.
+
+That's what you get with {{COMPANY}} for your <event_type> on <event_date_long>.
+
+Ready to lock it in? [Let's talk]({{BOOKING_LINK}}).
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 2.6 D8 The hard question
+- **Subject:** Can I ask you something, <first_name>?
+- **Sends:** 8 days after Event Status Change; statuses Quote Sent; to Client
+- **Hero:** eyebrow "Honest question" / headline "What's Holding You Back?" / subhead "Whatever it is, we can probably fix it." / button "Let's Talk It Through" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Can I ask you something directly? What's holding you back from locking in <event_date_long>?
+
+Is it the **budget**? The **timing**? Or are you just **not sure we're the right fit**?
+
+Whatever the answer is, I'd rather hear it than guess. Most of the time there's an easy fix, like adjusting the package or the payment schedule. And if we're not the right fit, I'll tell you that too.
+
+Just hit reply with one word, or [grab 10 minutes with me]({{BOOKING_LINK}}).
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+## 3. Agreement  (design: Spotlight)
+
+### 3.1 R  Agreement ready to sign
+- **Subject:** Your agreement is ready to sign
+- **Sends:** same day as Event Status Change; statuses Contract Sent; to Client; **scheduling OFF**
+- **Hero:** eyebrow "Almost there" / headline "Your Agreement Is Ready" / subhead "Sign online in a couple of minutes." / button "Review & Sign" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+Great news: your agreement for your <event_type> on <event_date_long> is ready.
+
+**[Review and sign it here](<client_logon_link>)**
+
+Two quick steps lock in your date:
+**1.** Sign the agreement online.
+**2.** Submit your retainer.
+
+Your agreement is held until **<due_date_long>**. After that, your date opens back up to other inquiries.
+
+Questions about anything in it? Just reply and I'll walk you through it.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 3.2 D1 Agreement reminder 1 (;sign1)
+- **Subject:** Reminder: your agreement for <event_date_long>
+- **Sends:** 1 day after Event Status Change; statuses Contract Sent; to Client
+- **Hero:** eyebrow "Friendly reminder" / headline "Your Date Is Waiting For You" / subhead "Sign and submit your retainer to lock it in." / button "Review & Sign" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+Just a friendly reminder that your agreement for <event_date_long> is ready to sign.
+
+It only takes a couple of minutes: [review and sign here](<client_logon_link>), then submit your retainer.
+
+Your agreement is held until **<due_date_long>**.
+
+If anything in it needs a change, reply and let me know. Happy to adjust.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 3.3 B1 Agreement reminder 2, last (;sign2)
+- **Subject:** Last reminder: your date opens up tomorrow
+- **Sends:** 2 days after Event Status Change; statuses Contract Sent; to Client
+- **Hero:** eyebrow "Last reminder" / headline "Your Hold Ends Tomorrow" / subhead "After that, <event_date_long> opens back up." / button "Sign Now" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+This is the last reminder about your agreement. Your hold on <event_date_long> ends tomorrow, **<due_date_long>**.
+
+After that, we have to open the date back up to other inquiries, and we can't promise it will still be available.
+
+[Sign your agreement here](<client_logon_link>) and submit your retainer to make it official.
+
+Need more time, or something changed? Just reply. I'd much rather hear from you than lose your date.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 3.4 D3 INTERNAL Agreement expired, call today
+- **Subject:** CALL TODAY: <first_name> agreement expired (<event_date_long>)
+- **Sends:** 3 days after Event Status Change; statuses Contract Sent, Contract Overdue; to Salesperson (Generated By)
+- **Hero:** eyebrow "Internal" / headline "Agreement Expired: Call Today" / subhead "<event_name>" / no button (internal)
+
+```text
+<salesperson_first_name>,
+
+The agreement for **<first_name>** has not been signed and the hold has expired.
+
+**Event:** <event_type>, <event_date_long>
+**Venue:** <event_location_name>
+**Phone:** <cell_phone>
+**Email:** <email>
+
+**Call them today.** Find out what's holding them up (budget, timing or fit), then either re-send the agreement with a new due date or move the event to Contract Overdue / Lost Sale.
+
+— {{COMPANY}} Planner (automatic reminder)
+```
+
+## 4. Booked  (design: Studio)
+
+### 4.1 R  E3 You're booked, welcome
+- **Subject:** You're booked! Welcome to {{COMPANY}}
+- **Sends:** same day as Event Status Change; statuses Booked; to Client
+- **Hero:** eyebrow "You're booked!" / headline "Welcome To {{COMPANY}}" / subhead "<event_date_long> is officially yours." / button "Open Your Planning Portal" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+It's official: **<event_date_long> is locked in**, and we're so excited to be part of your <event_type>!
+
+Here's what happens from here:
+
+**1. Your planning portal.** Start your must-play and do-not-play lists, your timeline and your special moments whenever you're ready.
+**2. Planning tips.** Over the next few weeks we'll send short tips so you know exactly what to do and when.
+**3. Your final details meeting.** About a month before your event, we lock in every detail together.
+
+[Open your planning portal here](<client_logon_link>). Your username is **<username>**.
+
+Welcome to the family. Questions anytime, just reply.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.2 Planning tip 1
+- **Subject:** Planning tip #1: start your music lists
+- **Sends:** 7 days after Event Status Change; statuses Booked; to Client
+- **Hero:** eyebrow "Planning tip #1" / headline "Start Your Music Lists" / subhead "The easiest win in your whole plan." / button "Add Your Music" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+The easiest place to start planning is your music. In your portal, you'll find three lists:
+
+**Must-play.** The songs that have to happen. Keep it to your true favorites so we have room to read the room.
+**Do-not-play.** Anything you never want to hear. This list is law.
+**Guest requests.** Share your request link so guests can add songs before the day.
+
+Tip: start with 10 must-plays and 5 do-not-plays. You can always add more later.
+
+[Add your music here](<client_logon_link>)
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.3 Planning tip 2
+- **Subject:** Planning tip #2: build your timeline
+- **Sends:** 21 days after Event Status Change; statuses Booked; to Client
+- **Hero:** eyebrow "Planning tip #2" / headline "Build Your Timeline" / subhead "A great night has a shape." / button "Start Your Timeline" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+The best nights have a shape: an energy build, big moments at the right time, and a strong finish. Your timeline is how we get there.
+
+A simple way to start:
+• **Arrival and cocktails.** Easy, upbeat background music.
+• **Entrances and welcome.** The first big moment of the night.
+• **Dinner.** Keep it relaxed so people can talk.
+• **Open dancing.** We build the energy in waves.
+• **Last song.** Pick one that sends everyone out on a high.
+
+Don't worry about exact times yet. We'll fine-tune everything together at your final details meeting.
+
+[Start your timeline here](<client_logon_link>)
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.4 Planning tip 3
+- **Subject:** Planning tip #3: your special moments
+- **Sends:** 35 days after Event Status Change; statuses Booked; to Client
+- **Hero:** eyebrow "Planning tip #3" / headline "Your Special Moments" / subhead "The moments your photos will be full of." / button "Add Your Moments" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+Every event has a few moments that everyone will remember: entrances, special dances, toasts, a surprise or two. Now is a great time to decide yours.
+
+For each moment, think about:
+• **Who** is involved (and how their names are pronounced)
+• **What song** plays
+• **When** it happens in the night
+
+Add them in your portal and we'll make sure each one is announced and timed perfectly.
+
+[Add your special moments here](<client_logon_link>)
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.5 Planning tip 4
+- **Subject:** Planning tip #4: loop in your venue and vendors
+- **Sends:** 49 days after Event Status Change; statuses Booked; to Client
+- **Hero:** eyebrow "Planning tip #4" / headline "Loop In Your Venue & Vendors" / subhead "One team, one timeline." / button "Update Your Details" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+Your vendors make or break the flow of the night, so let's get everyone on the same page early.
+
+In your portal, please add:
+• Your **venue contact** (we'll confirm load-in, power and setup time)
+• Your **photographer and videographer** (so we can cue them for big moments)
+• Your **planner or coordinator**, if you have one
+
+We'll reach out to them before the day so you don't have to play messenger.
+
+[Update your vendor details here](<client_logon_link>)
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.6 Payment reminder (;pay)
+- **Subject:** Payment reminder for your <event_type>
+- **Sends:** 7 days before Scheduled Payment #2; statuses Booked; to Client; payments: Not Paid In Full
+- **Hero:** eyebrow "Payment reminder" / headline "Your Next Payment Is Coming Up" / subhead "Due <second_payment_date_long>." / button "Make a Payment" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+Just a friendly heads-up: your next payment for your <event_type> on <event_date_long> is coming up.
+
+**Amount:** <second_payment_amount>
+**Due:** <second_payment_date_long>
+
+You can pay securely anytime [in your planning portal](<client_logon_link>).
+
+Already taken care of? Thank you, and you can ignore this email. Questions about your balance? Just reply.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.7 Planning form nudge (;form)
+- **Subject:** Your planning form is due soon
+- **Sends:** 35 days before Event Date; statuses Booked; to Client; only if the planning form is not marked done
+- **Hero:** eyebrow "Planning form" / headline "Let's Finish Your Plan" / subhead "Your final details meeting is coming up." / button "Finish Your Planning" -> <client_logon_link>
+
+```text
+Hi <first_name>,
+
+Your <event_type> is about five weeks away, and your planning form isn't marked as done yet.
+
+Finishing it now means your final details meeting is quick and easy, and nothing gets missed on the day. Focus on:
+• Your **timeline** and special moments
+• Your **must-play** and **do-not-play** lists
+• **Name pronunciations** for anyone we announce
+
+[Finish your planning here](<client_logon_link>), then mark it as done.
+
+Stuck on anything? Reply and I'll help.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.8 Add-on offer
+- **Subject:** A few ways to make your night even bigger
+- **Sends:** 60 days after Event Status Change; statuses Booked; to Client
+- **Hero:** eyebrow "Make it bigger" / headline "Take Your Night To The Next Level" / subhead "A few upgrades our clients love." / button "Ask About Upgrades" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Your plan for <event_date_long> is coming together. Before details are locked, here are a few upgrades our clients love:
+
+• **Uplighting** that sets the mood the moment guests walk in
+• **A custom monogram** projected on the dance floor or wall
+• **A photo booth** your guests will talk about for weeks
+• **Extra time**, so the party doesn't end before you're ready
+
+Curious what any of these would look like for your <event_type>? Just reply with the ones you want to hear about.
+
+Or [grab a quick call]({{BOOKING_LINK}}) and we'll go through them together.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.9 E4 Final details, book your final meeting
+- **Subject:** It's almost time! Book your final details meeting
+- **Sends:** 30 days before Event Date; statuses Booked; to Client
+- **Hero:** eyebrow "One month to go" / headline "Let's Lock In Every Detail" / subhead "Book your final details meeting." / button "Book Your Final Meeting" -> {{BOOKING_LINK}}
+
+```text
+Hi <first_name>,
+
+Your <event_type> is about a month away. Time for your **final details meeting**!
+
+In about 30 minutes we'll go through:
+• Your **timeline**, minute by minute
+• Every **announcement** and how names are pronounced
+• Your **music**, special songs and do-not-plays
+• **Venue and vendor** logistics
+
+[Book your final details meeting here]({{BOOKING_LINK}})
+
+Before we meet, please make sure everything in [your planning portal](<client_logon_link>) is up to date.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 4.10 INTERNAL Staff confirmation
+- **Subject:** Please confirm: <event_type> on <event_date_long>
+- **Sends:** 7 days before Event Date; statuses Booked; to Staff who have not confirmed, excluding declined staff
+- **Hero:** eyebrow "Staff confirmation" / headline "Please Confirm Your Event" / subhead "<event_date_long>" / no button (internal)
+
+```text
+Hi team,
+
+You're scheduled for an upcoming event. Please confirm in your employee login as soon as possible.
+
+**Event:** <event_name> (<event_type>)
+**Date:** <event_date_long>
+**Start:** <start_time>
+**Venue:** <event_location_name>, <event_location_formatted_address>
+**Team:** <employee_names_and_roles_list_comma_separated>
+
+If you can't make it, let us know right away so we can cover the event.
+
+— {{COMPANY}} Planner (automatic reminder)
+```
+
+## 5. Post-Event  (design: After Hours)
+
+### 5.1 D1 Thank you + review (;thx)
+- **Subject:** Thank you, <first_name>!
+- **Sends:** 1 day after Event Status Change; statuses Send Thank You, Completed; to Client; **scheduling OFF**
+- **Hero:** eyebrow "Thank you" / headline "What A Night!" / subhead "Thank you for letting us be part of it." / button "Leave a Quick Review" -> {{REVIEW_LINK}}
+
+```text
+Hi <first_name>,
+
+Thank you for letting {{COMPANY}} be part of your <event_type>! It was an honor to celebrate with you and your guests.
+
+If you have two minutes, a quick review would mean the world to us. It's how other families find us.
+
+[Leave a quick review here]({{REVIEW_LINK}})
+
+And if there's anything we could have done better, just reply. I read every message.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 5.2 D3 Nudge + how did we do
+- **Subject:** How did we do, <first_name>?
+- **Sends:** 3 days after Event Status Change; statuses Send Thank You, Completed; to Client; **scheduling OFF**
+- **Hero:** eyebrow "How did we do?" / headline "We'd Love Your Feedback" / subhead "One minute, and it helps a lot." / button "Share Your Review" -> {{REVIEW_LINK}}
+
+```text
+Hi <first_name>,
+
+Now that you've had a few days to catch your breath: how did we do?
+
+If you loved your night, would you [share a quick review]({{REVIEW_LINK}})? Even one or two sentences helps other families feel confident booking us.
+
+If something wasn't perfect, please reply and tell me. I want to know.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+### 5.3 D5 Postcard reminder (INTERNAL, to you)
+- **Subject:** Send a thank-you postcard: <first_name> (<event_date_long>)
+- **Sends:** 5 days after Event Status Change; statuses Send Thank You, Completed; to Administrator (owner)
+- **Hero:** eyebrow "Internal" / headline "Send A Thank-You Postcard" / subhead "<event_name>" / no button (internal)
+
+```text
+Reminder: send a handwritten thank-you postcard.
+
+**Client:** <name>
+**Event:** <event_type>, <event_date_long>
+**Venue:** <event_location_name>
+
+Mail it this week while the night is still fresh. A personal note is what gets you referrals.
+
+— {{COMPANY}} Planner (automatic reminder)
+```
+
+### 5.4 D10 Last review email
+- **Subject:** One last favor, <first_name>?
+- **Sends:** 10 days after Event Status Change; statuses Send Thank You, Completed; to Client; **scheduling OFF**
+- **Hero:** eyebrow "One last favor" / headline "Help Another Family Find Us" / subhead "Your words go further than ours." / button "Leave a Review" -> {{REVIEW_LINK}}
+
+```text
+Hi <first_name>,
+
+This is the last time I'll ask, promise!
+
+Families planning their own events trust other clients far more than anything we could say. If you have a minute, a short review of your <event_type> would help them more than you know.
+
+[Leave your review here]({{REVIEW_LINK}})
+
+Thank you again for trusting us with your night. We hope to celebrate with you again.
+
+Talk soon,
+<salesperson_name>
+**{{COMPANY}}**
+```
+
+
+---
+
+<!-- references/merge-tags.md -->
+
+# DJEP merge tags used in this build
+
+Write them exactly like this, with angle brackets and lowercase, straight into the email source. DJEP swaps them for the event's real values when it sends. If a design tool escapes them to `&lt;first_name&gt;`, that is fine; DJEP still fills them in.
+
+Always confirm a tag exists in the merge-tag picker on the template form before relying on it. Accounts can differ.
+
+| Tag | Shows | Used in |
+|---|---|---|
+| `<first_name>` | Client first name(s), e.g. "Kerri & Matthew" | almost every client email |
+| `<name>` | Client full name | 5.3 postcard reminder |
+| `<email>`, `<cell_phone>` | Client email / cell | 3.4 internal call-today alert |
+| `<event_type>` | Wedding, Bar Mitzvah, Sweet 16... | subjects + hero headlines |
+| `<event_name>` | The event's name | internal emails |
+| `<event_date_long>` | "Saturday, May 18, 2024" | subjects, body |
+| `<start_time>` | Event start time | 4.10 staff confirmation |
+| `<event_location_name>` | Venue name | internal emails |
+| `<event_location_formatted_address>` | Venue address | 4.10 staff confirmation |
+| `<due_date_long>` | Contract due date | 3.1-3.3 agreement emails |
+| `<second_payment_amount>`, `<second_payment_date_long>` | Next scheduled payment | 4.6 payment reminder |
+| `<username>` | Client portal username | 4.1 welcome |
+| `<client_logon_link>` | Link to the client portal login | every "open your portal / review & sign / pay" button: use it as the `href` |
+| `<salesperson_name>` | Assigned salesperson full name | signature |
+| `<salesperson_first_name>` | Assigned salesperson first name | 3.4 internal alert |
+| `<employee_names_and_roles_list_comma_separated>` | Staff on the event and their roles | 4.10 staff confirmation |
+
+Other useful tags in the picker: `<company_name>`, `<company_website>`, `<event_date_countdown>`, `<third_payment_amount>`, `<total_minus_payments>` (balance), `<list_of_assigned_planning_forms_commas>`.
+
+## Check a tag is working
+Open the Preview for a real event (`email.asp?source=previewbutton&et_id=N&create_id=<eventid>`), read the `message` field, and confirm:
+- no `<tag>` or `&lt;tag&gt;` is left in the text;
+- the real client name and date show.
+
+Never press Send in the Preview window.
+
+
+---
+
+<!-- references/djep-scripts.md -->
+
+# Copy-paste browser scripts for DJEP
+
+Run these in the owner's own signed-in DJEP tab: the browser console, or a browser-automation tool that runs JavaScript in that tab. They use DJEP's own forms, so every field DJEP expects is sent.
+
+Most tools return before a `fetch` finishes, so each script saves its result on `window.__...` and you read that variable in a second call.
+
+Navigating the tab wipes these helpers, so paste them again after any page change.
+
+---
+
+## 1. Session check (read-only)
+```js
+window.__S=null;fetch('email_settings.asp?action=frontpage&opentab=templatesdiv',{credentials:'same-origin'})
+ .then(r=>r.text()).then(t=>{window.__S=/Site Logon|name="password"/i.test(t)?'LOGGED OUT - ask the owner to sign in':'OK'});'checking'
+```
+Then read `window.__S`. If it says logged out, stop and ask the owner to sign in. **Never log in yourself.**
+
+## 2. Encoding-safe form body (always use this when posting)
+DJEP pages are ISO-8859-1. A plain `URLSearchParams` post is UTF-8 and corrupts characters like • — ’ € £ ·. This builds the post body the way DJEP expects.
+```js
+window.__enc1252=function(s){var sp={0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};var o='';for(const ch of String(s)){var c=ch.codePointAt(0);if(c<128){o+=(ch===' ')?'+':(/[A-Za-z0-9*\-._]/.test(ch)?ch:'%'+c.toString(16).toUpperCase().padStart(2,'0'))}else if(c>=0xA0&&c<=0xFF){o+='%'+c.toString(16).toUpperCase()}else if(sp[c]){o+='%'+sp[c].toString(16).toUpperCase()}else{o+=encodeURIComponent('&#'+c+';')}}return o};
+window.__body1252=function(f,over){var parts=[];var fd=new FormData(f);for(const [k,v] of fd.entries()){var val=(over&&k in over)?over[k]:v;if(f.querySelector('textarea[name="'+k+'"]'))val=String(val).replace(/\r?\n/g,'\r\n');parts.push(window.__enc1252(k)+'='+window.__enc1252(val))}return parts.join('&')};
+window.__post=function(url,body){return fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body})};
+'ready'
+```
+Also replace every non-ASCII character in the email HTML with a numeric entity before uploading. In Node: `html.replace(/[^\x00-\x7E]/gu, c => '&#'+c.codePointAt(0)+';')`.
+
+## 3. Create one email template
+`o` = `{name, subject, html, campaign, days, ba:'After'|'Before', de:'<date base option>', statuses:[...], to:['Client'], payments:'', loggedOn:'', enabled:false}`
+```js
+window.__create=function(o){return fetch('email_editors.asp?action=add_email_template&email_format=html',{credentials:'same-origin'}).then(r=>r.text()).then(function(t){
+ var h=document.createElement('div');h.style.display='none';h.innerHTML=t;document.body.appendChild(h);
+ var f=h.querySelector('form[name=djep_form]');
+ function v(n,val){var e=f.querySelector('[name="'+n+'"]');if(!e)throw new Error('no field '+n);if(e.tagName==='SELECT'&&![].slice.call(e.options).some(x=>x.value===val))throw new Error('bad option '+n+'='+val);e.value=val}
+ function boxes(n,vals){var bs=[].slice.call(f.querySelectorAll('[name="'+n+'"]'));vals.forEach(x=>{if(!bs.some(b=>b.value===x))throw new Error('bad '+n+'='+x)});bs.forEach(b=>b.checked=vals.indexOf(b.value)>=0)}
+ try{
+  v('et_display_name',o.name);v('et_name',o.subject);v('et_text',o.html);v('et_campaign_new',o.campaign);
+  v('et_days',String(o.days));v('et_before_after',o.ba);v('et_date_element',o.de);
+  v('et_send_from_account','Assigned Salesperson');
+  if(o.payments)v('et_payments_status',o.payments);if(o.loggedOn)v('et_logged_on_option',o.loggedOn);
+  [].slice.call(f.querySelectorAll('[name=et_enabled]')).forEach(r=>r.checked=(r.value===(o.enabled?'True':'False')));
+  boxes('et_event_status',o.statuses);boxes('et_send_email_to',o.to);
+  var ac=f.querySelector('[name=et_autofill_client]');if(ac)ac.checked=o.to.indexOf('Client')>=0;
+  f.querySelector('[name=et_inactive]').checked=true;
+  var body=window.__body1252(f);h.remove();
+  return window.__post('email_editors.asp',body).then(r=>r.text()).then(t=>({name:o.name,ok:!/ERROR!/.test(t),msg:/ERROR!/.test(t)?t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,200):''}));
+ }catch(e){h.remove();throw e}})};
+```
+Run a list one at a time, not in parallel:
+```js
+window.__R=[];(async function(){for(const o of window.__LIST){try{window.__R.push(await window.__create(o))}catch(e){window.__R.push({name:o.name,err:String(e)})}}window.__R.done=true})();'started'
+```
+To get long HTML into the tab, first save the list as a `.js` file (`window.__LIST=[...]`) and run it in the tab: through your browser tool, or on a Mac with AppleScript `tell application "Google Chrome" to execute <tab> javascript (read file)`.
+
+## 4. Find template ids by name
+```js
+window.__IDS=null;fetch('email_settings.asp?action=frontpage&opentab=templatesdiv',{credentials:'same-origin'}).then(r=>r.text()).then(t=>{var re=/et_id2=(\d+)"><strong>([^<]*)<\/strong>/g,m,ids={};while((m=re.exec(t))){var n=m[2].replace(/&#39;/g,"'").replace(/&amp;/g,'&');if(!ids[n])ids[n]=m[1]}window.__IDS=ids});'ok'
+```
+
+## 5. Update a template (HTML, subject, scheduling on/off)
+```js
+window.__upd=function(id,o){return fetch('email_editors.asp?action=edit_email_template&et_id2='+id,{credentials:'same-origin'}).then(r=>r.text()).then(function(t){
+ var h=document.createElement('div');h.style.display='none';h.innerHTML=t;document.body.appendChild(h);
+ var f=h.querySelector('form[name=djep_form]');
+ if(f.querySelector('[name=et_display_name]').value!==o.name){h.remove();throw new Error('name mismatch '+id)}
+ var over={};if(o.html!=null)over.et_text=o.html;if(o.subject!=null)over.et_name=o.subject;
+ if(o.enabled!=null)[].slice.call(f.querySelectorAll('[name=et_enabled]')).forEach(r=>r.checked=(r.value===(o.enabled?'True':'False')));
+ var body=window.__body1252(f,over);h.remove();
+ return window.__post('email_editors.asp',body).then(r=>r.text()).then(t=>({id:id,ok:!/ERROR!/.test(t)}))})};
+```
+The name check stops the script from writing to the wrong template.
+
+## 6. Booking Helper: set status + stamp dates
+Date selects: `999` = Current Date, `777` = leave unchanged, `998` = clear. The page fills these options in by script, so this seeds them first.
+```js
+window.__bhSave=function(n,o){return fetch('setup.asp?action=edit_booking_helper&booking_helper_number='+n,{credentials:'same-origin'}).then(r=>r.text()).then(function(t){
+ var h=document.createElement('div');h.style.display='none';h.innerHTML=t;document.body.appendChild(h);
+ try{
+  var sdo=(t.match(/set_date_options = '([\s\S]*?)';/)||[])[1];
+  if(sdo){sdo=sdo.replace(/\\\//g,'/').replace(/\\"/g,'"').replace(/\\'/g,"'");[].slice.call(h.querySelectorAll('select.set-date-helper')).forEach(s=>{var v=s.value;s.innerHTML=sdo;s.value=v})}
+  var f=h.querySelector('form');
+  function v(k,val){var e=f.querySelector('[name="'+k+'"]');if(!e)throw new Error('no field '+k);if(e.tagName==='SELECT'&&![].slice.call(e.options).some(x=>x.value===val))throw new Error('bad option '+k+'='+val);e.value=val}
+  function cb(k,vals){var bs=[].slice.call(f.querySelectorAll('[name="'+k+'"]'));vals.forEach(x=>{if(!bs.some(b=>b.value===x))throw new Error('bad box '+k+'='+x)});bs.forEach(b=>b.checked=vals.indexOf(b.value)>=0)}
+  function rd(k,val){[].slice.call(f.querySelectorAll('[name="'+k+'"]')).forEach(r=>r.checked=r.value===val)}
+  (o.v||[]).forEach(p=>v(p[0],p[1]));(o.cb||[]).forEach(p=>cb(p[0],p[1]));(o.rd||[]).forEach(p=>rd(p[0],p[1]));
+  var body=window.__body1252(f);h.remove();
+  return window.__post('setup.asp',body).then(r=>({n:n,ok:/Settings\+were\+saved/.test(r.url)}));
+ }catch(e){h.remove();throw e}})};
+```
+Example jobs. Field names end in the helper number; `CUSTOM_EVENT_DATE_1_N` is the date labeled Event Status Change.
+```js
+var ALL=[/* every status name in this account */];
+var STAMP=['Requested Info','New Lead','Cold Lead','Warm Lead','Initial Meeting Scheduled','Quote Sent','Contract Sent','Booked','Send Thank You','Completed'];
+window.__JOBS=[
+ [2,{v:[['LINK_TEXT_2','Stamp Status Date'],['EH_BUTTON_TITLE_2','Stamp Status Date'],['CUSTOM_EVENT_DATE_1_2','999']],
+     rd:[['eh_run_after_event_added_enabled','True']],
+     cb:[['EH_RUN_AFTER_EVENT_ADDED_STATUS_2',ALL],['EH_RUN_AFTER_STATUS_CHANGED_TO_2',STAMP]]}],
+ [3,{v:[['LINK_TEXT_3','Send Quote'],['EH_BUTTON_TITLE_3','Send Quote'],['STATUS_3','Quote Sent'],['CUSTOM_EVENT_DATE_1_3','999']]}],
+ [4,{v:[['LINK_TEXT_4','Mark Booked'],['EH_BUTTON_TITLE_4','Mark Booked'],['STATUS_4','Booked'],['DATE_BOOKED_DATE_4','999'],['CUSTOM_EVENT_DATE_1_4','999']]}],
+ [5,{v:[['LINK_TEXT_5','Send Thank You'],['EH_BUTTON_TITLE_5','Send Thank You'],['STATUS_5','Send Thank You'],['CUSTOM_EVENT_DATE_1_5','999']]}]
+];
+window.__BR=null;(async function(){var r=[];for(const j of window.__JOBS){try{r.push(await window.__bhSave(j[0],j[1]))}catch(e){r.push({n:j[0],err:String(e)})}}window.__BR=r})();'started'
+```
+**Check the helper numbers first** on `setup.asp?action=event_helper`. Use empty ("Not Configured") slots, and never overwrite a helper the owner already uses. To add the date stamp to an existing helper (e.g. Send Contract #1), send only `[['CUSTOM_EVENT_DATE_1_1','999']]`.
+
+## 7. Contract: run "Stamp Status Date" when signed
+Ask the owner first. The option value is the helper number minus 1.
+```js
+window.__ESC=null;(async function(){var u='document_editors.asp?action=edit_document_template&document_id=DOCID';
+ var t=await (await fetch(u,{credentials:'same-origin'})).text();var h=document.createElement('div');h.style.display='none';h.innerHTML=t;document.body.appendChild(h);
+ var f=h.querySelector('form');var before=f.querySelector('[name=et_text]').value.replace(/\r/g,'');
+ f.querySelector('[name=esignature_run_booking_helper_after_first_esignature]').value='1';
+ var body=window.__body1252(f);h.remove();await window.__post('document_editors.asp',body);
+ var t2=await (await fetch(u,{credentials:'same-origin'})).text();var d=document.createElement('div');d.innerHTML=t2;
+ var after=d.querySelector('[name=et_text]').value.replace(/\r/g,'');
+ window.__ESC={contractUnchanged:before===after,helper:d.querySelector('[name=esignature_run_booking_helper_after_first_esignature]').value}})();'ok'
+```
+`contractUnchanged` must be `true`. If it's false, stop and tell the owner before doing anything else.
+
+## 8. Verify every template (read-back + preview)
+```js
+window.__VF=null;(async function(){var probs=[];for(const [name,id] of Object.entries(window.__IDS)){
+ var t=await (await fetch('email_editors.asp?action=edit_email_template&et_id2='+id,{credentials:'same-origin'})).text();
+ var d=document.createElement('div');d.innerHTML=t;var f=d.querySelector('form[name=djep_form]');var html=f.querySelector('[name=et_text]').value;
+ var p=[];if(/�|Â[ -¿]|â€/.test(html))p.push('garbled characters');if(/data:image/.test(html))p.push('embedded image');
+ var pv=await (await fetch('email.asp?source=previewbutton&et_id='+id+'&create_id=EVENTID',{credentials:'same-origin'})).text(); // READ ONLY - never submit
+ var pd=document.createElement('div');pd.innerHTML=pv;var msg=pd.querySelector('form [name=message]').value;var subj=pd.querySelector('form [name=subject]').value;
+ if(/&lt;[a-z_0-9:]+&gt;|<(first_name|event_type|event_date_long|salesperson_name|client_logon_link)>/.test(msg+subj))p.push('unfilled merge tag');
+ var en=[].slice.call(f.querySelectorAll('[name=et_enabled]')).filter(x=>x.checked).map(x=>x.value).join();
+ probs.push(id+' | '+name+' | '+subj+' | scheduled='+en+' | '+(p.join(', ')||'OK'))}window.__VF=probs})();'ok'
+```
+Replace `EVENTID` with the test event's id. Read `window.__VF` and show the owner the table.
